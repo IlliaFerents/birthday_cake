@@ -1,0 +1,552 @@
+/* =========================================================
+   Палітра: глибокий винний фон, шампань-золото, ваніль, пудрова троянда
+   ========================================================= */
+:root {
+  --bg-0: #120c0e;
+  --bg-1: #1b1215;
+  --bg-2: #3a2229;
+  --gold: #d8b878;
+  --gold-light: #f1dcae;
+  --gold-dim: rgba(216, 184, 120, 0.35);
+  --cream: #f6ecdc;
+  --cream-dim: rgba(246, 236, 220, 0.62);
+  --rose: #d898a2;
+
+  --serif: "Cormorant Garamond", "Times New Roman", Georgia, serif;
+  --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--bg-2) 0%, var(--bg-1) 55%, var(--bg-0) 100%);
+  background-color: var(--bg-1);
+  color: var(--cream);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* ---------- Canvas-шари ---------- */
+.layer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.layer--sparkles { z-index: 0; }
+.layer--confetti { z-index: 20; }
+
+/* ---------- Каркас і екрани ---------- */
+.app {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(var(--safe-t) + 28px) 24px calc(var(--safe-b) + 28px);
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity 0.7s ease, transform 0.7s ease, visibility 0s linear 0.7s;
+}
+
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.9s ease 0.25s, transform 0.9s ease 0.25s, visibility 0s;
+}
+
+/* ---------- Типографіка ---------- */
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.title {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.8rem, 13vw, 3.8rem);
+  line-height: 1.05;
+  color: var(--cream);
+}
+.title em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--gold-light);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.1rem, 9.5vw, 2.9rem);
+  line-height: 1.1;
+}
+
+.hint {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--cream-dim);
+  min-height: 3.1em;
+}
+
+.subtitle {
+  margin: -4px 0 26px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.35rem, 6vw, 1.6rem);
+  color: var(--cream-dim);
+}
+
+.note {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--cream-dim);
+  letter-spacing: 0.04em;
+}
+
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gold);
+  font-size: 12px;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  width: 46px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+.ornament::after { transform: scaleX(-1); }
+
+/* ---------- Кнопки ---------- */
+.btn {
+  position: relative;
+  min-height: 52px;
+  padding: 0 34px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  transition: transform 0.15s ease, opacity 0.4s ease, background-color 0.3s ease;
+}
+.btn:active { transform: scale(0.96); }
+.btn:disabled { cursor: default; }
+
+.btn--gold {
+  border: 0;
+  color: #2a1a12;
+  background: linear-gradient(135deg, #f3dfb1 0%, #d8b878 50%, #c29d5c 100%);
+  box-shadow: 0 10px 30px -10px rgba(216, 184, 120, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+#startBtn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  border: 1px solid var(--gold-dim);
+  animation: ring 2.6s ease-out infinite;
+  pointer-events: none;
+}
+
+.btn--ghost {
+  border: 1px solid var(--gold-dim);
+  background: rgba(216, 184, 120, 0.06);
+  color: var(--cream);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  font-size: 14.5px;
+  padding: 0 24px;
+  overflow: hidden;
+}
+.btn--ghost.is-listening {
+  background: linear-gradient(90deg, rgba(216, 184, 120, 0.32) var(--lvl, 0%), rgba(216, 184, 120, 0.06) var(--lvl, 0%));
+}
+
+.link-btn {
+  border: 0;
+  background: none;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--cream-dim);
+  letter-spacing: 0.04em;
+}
+
+.sound-toggle {
+  position: fixed;
+  z-index: 30;
+  top: calc(var(--safe-t) + 14px);
+  right: 14px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--gold-dim);
+  background: rgba(27, 18, 21, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: var(--gold);
+}
+.sound-toggle[hidden] { display: none; }
+.sound-toggle svg { width: 20px; height: 20px; fill: currentColor; }
+.sound-toggle .icon-off { display: none; }
+.sound-toggle.is-muted .icon-on { display: none; }
+.sound-toggle.is-muted .icon-off { display: block; }
+
+/* ---------- Торт ---------- */
+.cake-text { position: relative; z-index: 2; }
+
+.cake-stage {
+  --w: min(90vw, 390px, 47vh);
+  width: var(--w);
+  margin: 2px 0 0;
+  touch-action: none;
+}
+
+/* 1em = 1/28 ширини торта: усе масштабується разом */
+.cake {
+  position: relative;
+  font-size: calc(var(--w) / 28);
+  width: 28em;
+  height: 24em;
+  --lit: 1;
+}
+
+.cake-glow {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 46em;
+  height: 34em;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(255, 190, 110, 0.28), rgba(255, 190, 110, 0.08) 55%, transparent);
+  opacity: var(--lit);
+  transition: opacity 0.9s ease;
+  pointer-events: none;
+}
+
+.plate {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 28em;
+  height: 3em;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 60% 70% at 45% 35%, #f8ecd2 0%, #d9bd86 55%, #9a7c48 100%);
+  box-shadow: 0 1.2em 2.4em rgba(0, 0, 0, 0.5);
+}
+
+/* Ярус = циліндр: тіло з еліптичним низом + еліптична «кришка» глазурі */
+.tier {
+  position: absolute;
+  left: 50%;
+  width: var(--tw);
+  height: var(--th);
+  transform: translateX(-50%);
+}
+.tier--bottom { --tw: 25em; --th: 8em; --ry: 2.3em; --band: 1.5em; bottom: 1.5em; }
+.tier--top    { --tw: 18em; --th: 7em; --ry: 1.9em; --band: 1.3em; bottom: 9.1em; }
+
+.tier__body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 0 50% 50% / 0 0 var(--ry) var(--ry);
+  background:
+    linear-gradient(90deg, #c4808b 0%, #dc9ea8 30%, #e2a8b1 50%, #d898a2 70%, #b8737e 100%) 0 0 / 100% var(--band) no-repeat,
+    linear-gradient(90deg, #cfbb9a 0%, #f1e5d0 18%, #fdf8ee 42%, #f5ebd9 68%, #c9b48f 100%);
+  box-shadow: 0 0.5em 1.2em rgba(0, 0, 0, 0.28);
+}
+/* нижній край глазурі повторює вигин циліндра */
+.tier__body::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--band) - var(--ry));
+  height: calc(var(--ry) * 2);
+  border-radius: 50%;
+  background: linear-gradient(90deg, #c4808b 0%, #dc9ea8 30%, #e2a8b1 50%, #d898a2 70%, #b8737e 100%);
+  box-shadow: 0 0.2em 0.3em rgba(110, 50, 60, 0.18);
+}
+
+/* золоті перлинки по вигину */
+.tier__pearls {
+  position: absolute;
+  left: 0.5em; right: 0.5em;
+  bottom: 1.15em;
+  height: calc(var(--ry) * 2);
+  border-radius: 50%;
+  border: 0.42em dotted transparent;
+  border-bottom-color: #d8b878;
+  filter: drop-shadow(0 0.06em 0.05em rgba(120, 90, 40, 0.5));
+}
+
+.tier__cap {
+  position: absolute;
+  left: 0; right: 0;
+  top: calc(var(--ry) * -1);
+  height: calc(var(--ry) * 2);
+  border-radius: 50%;
+  background: radial-gradient(ellipse 70% 80% at 45% 40%, #f0c3c9 0%, #dfa3ac 55%, #c98692 100%);
+  box-shadow: inset 0 -0.15em 0.25em rgba(120, 50, 60, 0.15);
+}
+
+/* ---------- Свічки ---------- */
+.candles {
+  /* точка відліку: центр верхньої кришки */
+  position: absolute;
+  left: 50%;
+  bottom: 16.1em;
+  width: 0;
+  height: 0;
+  --sw: 0.8em;   /* ширина свічки */
+  --sh: 4.6em;   /* висота свічки */
+  --fw: 1em;     /* ширина вогника */
+  --fh: 1.9em;   /* висота вогника */
+  --halo: 0.38;
+}
+.candles.is-many {
+  --sw: 0.52em;
+  --sh: 3.5em;
+  --fw: 0.72em;
+  --fh: 1.38em;
+  --halo: 0.16;
+}
+
+.candle {
+  position: absolute;
+  left: calc(var(--x) * 1em);
+  bottom: calc(var(--y) * 1em);
+  z-index: var(--z);
+  width: var(--sw);
+  height: var(--sh);
+  transform: translateX(-50%) scale(var(--s));
+  transform-origin: 50% 100%;
+  border-radius: 0.2em 0.2em 0.08em 0.08em;
+  background: repeating-linear-gradient(135deg, #fbf3e6 0 0.4em, #e4b0b8 0.4em 0.8em);
+  box-shadow: inset -0.15em 0 0.18em rgba(0, 0, 0, 0.14);
+}
+/* ґніт */
+.candle::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.5em;
+  width: 0.12em;
+  height: 0.55em;
+  margin-left: -0.06em;
+  border-radius: 0.1em;
+  background: #3b2a22;
+}
+/* тінь на глазурі */
+.candle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -0.18em;
+  width: calc(var(--sw) * 2);
+  height: 0.4em;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(110, 45, 55, 0.35), transparent);
+  z-index: -1;
+}
+
+.flame {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.42em);
+  width: var(--fw);
+  height: var(--fh);
+  margin-left: calc(var(--fw) / -2);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  background: radial-gradient(ellipse 50% 62% at 50% 70%, #ffffff 0%, #fff4cc 28%, #ffc55e 58%, #ff8f2e 82%, rgba(255, 120, 30, 0) 100%);
+  transform-origin: 50% 90%;
+  animation: flicker 1.6s ease-in-out infinite;
+  transition: opacity 0.25s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+.flame::before {
+  content: "";
+  position: absolute;
+  inset: -1.4em -1.6em;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 200, 110, var(--halo)), transparent);
+}
+
+.candle.is-out .flame {
+  opacity: 0;
+  transform: scale(0.15) translateY(0.6em);
+  animation: none;
+}
+
+.smoke {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5em);
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: rgba(225, 215, 205, 0.5);
+  filter: blur(0.25em);
+  pointer-events: none;
+  animation: smoke 1.8s ease-out forwards;
+}
+
+.actions {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  margin-top: 4px;
+}
+.actions > * { grid-area: 1 / 1; }
+.is-hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ---------- Лист ---------- */
+.letter {
+  width: min(100%, 360px);
+  padding: 38px 26px 34px;
+  border-radius: 22px;
+  border: 1px solid rgba(216, 184, 120, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.letter__name {
+  margin: 18px 0 14px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2.8rem, 13vw, 3.6rem);
+  line-height: 1;
+  background: linear-gradient(135deg, #f6e4bb 0%, #d8b878 55%, #b8914f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0 0.1em 0.1em;
+}
+
+.letter__line {
+  margin: 4px 0;
+  font-family: var(--serif);
+  font-size: clamp(1.45rem, 6.6vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--cream);
+}
+
+.divider {
+  width: 60px;
+  height: 1px;
+  margin: 24px 0 18px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.letter__ps {
+  margin: 0;
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  color: var(--cream-dim);
+}
+
+.reveal { opacity: 0; transform: translateY(10px); }
+#final.is-active .reveal {
+  animation: rise 0.9s ease forwards;
+  animation-delay: calc(var(--i) * 0.45s + 0.6s);
+}
+
+/* ---------- Анімації ---------- */
+@keyframes flicker {
+  0%, 100% { transform: scale(1, 1) rotate(-1deg); }
+  25%      { transform: scale(0.93, 1.07) rotate(1.5deg); }
+  50%      { transform: scale(1.05, 0.95) rotate(-1.5deg); }
+  75%      { transform: scale(0.97, 1.04) rotate(1deg); }
+}
+
+@keyframes smoke {
+  0%   { transform: translate(-50%, 0) scale(0.6); opacity: 0.75; }
+  100% { transform: translate(calc(-50% + 0.9em), -4.5em) scale(2.6); opacity: 0; }
+}
+
+@keyframes rise {
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ring {
+  0%   { transform: scale(0.96); opacity: 0.9; }
+  100% { transform: scale(1.18, 1.35); opacity: 0; }
+}
+
+/* ---------- Маленькі / низькі екрани ---------- */
+@media (max-height: 620px) {
+  .screen { gap: 10px; }
+  .hint { font-size: 13.5px; }
+  .letter { padding: 28px 22px 26px; }
+  .divider { margin: 16px 0 12px; }
+}
+
+@media (min-width: 768px) {
+  .hint { font-size: 15.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame { animation: none; }
+  #startBtn::after { animation: none; }
+  .screen, .screen.is-active { transition-duration: 0.3s; transform: none; }
+}
